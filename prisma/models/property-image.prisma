@@ -1,0 +1,14 @@
+
+model PropertyImage {
+  id         String   @id @default(uuid()) @db.Uuid
+  url        String
+  publicId   String
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  propertyId String   @db.Uuid
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+  @@map("property_images")
+}

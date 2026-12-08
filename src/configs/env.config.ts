@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-const requiredEnvVariables = ["PORT"];
+const requiredEnvVariables = ["PORT", "DATABASE_URL"];
 
 for (const variable of requiredEnvVariables) {
   if (!process.env[variable]) {
@@ -14,4 +14,5 @@ for (const variable of requiredEnvVariables) {
 export const env = {
   PORT: Number(process.env.PORT),
   NODE_ENV: process.env.NODE_ENV || "development",
+  DATABASE_URL: process.env.DATABASE_URL || "development",
 };
