@@ -11,6 +11,10 @@ export interface LoginResponseDTO {
   user: UserResponseDTO;
 }
 
+export interface RefreshResponseDTO {
+  accessToken: string;
+}
+
 export function mapLoginResponseDTO(user: User, accessToken: string, refreshToken: string): LoginResponseDTO {
   return {
     accessToken,
