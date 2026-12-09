@@ -1,7 +1,8 @@
 
 import express, { type Application } from "express";
 import { corsConfig } from "../configs";
-import { prisma } from "@/configs/database.config";
+import router from "@/routers";
+import { errorHandler } from "@/middlewares";
 
 const app: Application = express();
 
@@ -10,23 +11,9 @@ app.use(corsConfig);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Health check
-app.get("/api/health", async (_req, res) => {
-  try {
-    await prisma.$queryRaw`SELECT 1`;
 
-    res.status(200).json({
-      success: true,
-      message: "API and database are running successfully",
-    });
-  } catch (error) {
-    console.error("Database connection failed:", error);
+app.use("/api", router)
 
-    res.status(500).json({
-      success: false,
-      message: "Database connection failed",
-    });
-  }
-});
+app.use(errorHandler);
 
 export default app;

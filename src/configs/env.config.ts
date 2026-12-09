@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-const requiredEnvVariables = ["PORT", "DATABASE_URL"];
+const requiredEnvVariables = ["PORT", "DATABASE_URL", "JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"];
 
 for (const variable of requiredEnvVariables) {
   if (!process.env[variable]) {
@@ -15,4 +15,6 @@ export const env = {
   PORT: Number(process.env.PORT),
   NODE_ENV: process.env.NODE_ENV || "development",
   DATABASE_URL: process.env.DATABASE_URL || "development",
+  JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET!,
+  JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET!,
 };
