@@ -1,8 +1,6 @@
 import { z } from "zod";
-import { inquiryValidationMessages } from "@/constants";
+import { inquiryStatuses, inquiryValidationMessages } from "@/constants";
 import { emptyToUndefined, paginationQuerySchema } from "@/validators/shared";
-
-const inquiryStatuses = ["PENDING", "CONTACTED", "CLOSED"] as const;
 
 const optionalPhone = z.preprocess(
   (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),

@@ -1,14 +1,11 @@
 ﻿import { z } from "zod";
+import { listingTypes, propertySortOptions, propertyTypes } from "@/constants";
 import {
   createSortSchema,
   optionalNumber,
   optionalString,
   paginationQuerySchema,
 } from "@/validators/shared";
-
-const propertyTypes = ["APARTMENT", "HOUSE", "VILLA", "LAND", "COMMERCIAL"] as const;
-const listingTypes = ["SALE", "RENT"] as const;
-const sortOptions = ["newest", "low-to-high", "high-to-low"] as const;
 
 const formBoolean = z.preprocess(
   (value) => value === true || value === "true" || value === "on",
@@ -48,7 +45,7 @@ export const listPropertyQuerySchema = paginationQuerySchema.extend({
     z.enum(propertyTypes).optional()
   ),
   bedrooms: optionalNumber(z.coerce.number().int().min(0)),
-  sort: createSortSchema(sortOptions),
+  sort: createSortSchema(propertySortOptions),
 });
 
 export type CreatePropertyInput = z.infer<typeof createPropertySchema>;

@@ -4,7 +4,7 @@ import { env } from "../../configs";
 import type { IUserRepository } from "../../repositories/interfaces";
 import type { IAuthService } from "../interfaces";
 import { AppError } from "@/middlewares";
-import { authErrorMessages, HttpStatus } from "@/constants";
+import { authErrorMessages, authTokenExpiry, HttpStatus } from "@/constants";
 import { mapRegisterResponseDTO, RegisterRequestDto, type RegisterResponseDTO } from "@/dtos/auth";
 import { LoginRequestDto, mapLoginResponseDTO, type LoginResponseDTO, type RefreshResponseDTO, mapUserToResponseDTO, type UserResponseDTO } from "@/dtos/auth";
 
@@ -70,13 +70,13 @@ export class AuthService implements IAuthService {
     const accessToken = jwt.sign(
       payload,
       env.JWT_ACCESS_SECRET,
-      { expiresIn: "15m" }
+      { expiresIn: authTokenExpiry.ACCESS_TOKEN }
     );
 
     const refreshToken = jwt.sign(
       payload,
       env.JWT_REFRESH_SECRET,
-      { expiresIn: "7d" }
+      { expiresIn: authTokenExpiry.REFRESH_TOKEN }
     );
 
     return mapLoginResponseDTO(user, accessToken, refreshToken);
@@ -106,7 +106,7 @@ export class AuthService implements IAuthService {
     const accessToken = jwt.sign(
       { userId: user.id, role: user.role },
       env.JWT_ACCESS_SECRET,
-      { expiresIn: "15m" }
+      { expiresIn: authTokenExpiry.ACCESS_TOKEN }
     );
 
     return { accessToken };

@@ -1,13 +1,14 @@
 ﻿import { cloudinary } from "@/configs";
+import { cloudinaryErrorMessages, cloudinaryFolders } from "@/constants";
 
 export type UploadedImage = { url: string; publicId: string | null; sortOrder: number };
 
-export function uploadImageToCloudinary(file: Express.Multer.File, folder = "india-dits/properties"): Promise<UploadedImage> {
+export function uploadImageToCloudinary(file: Express.Multer.File, folder = cloudinaryFolders.PROPERTY_IMAGES): Promise<UploadedImage> {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
       { folder, resource_type: "image" },
       (error, result) => {
-        if (error || !result) return reject(error ?? new Error("Image upload failed"));
+        if (error || !result) return reject(error ?? new Error(cloudinaryErrorMessages.IMAGE_UPLOAD_FAILED));
         resolve({ url: result.secure_url, publicId: result.public_id, sortOrder: 0 });
       }
     );

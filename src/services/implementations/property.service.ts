@@ -1,5 +1,5 @@
 ﻿import { AppError } from "@/middlewares";
-import { HttpStatus } from "@/constants";
+import { HttpStatus, logMessages, propertyErrorMessages } from "@/constants";
 import type { IPropertyRepository } from "@/repositories/interfaces";
 import {
   mapProperty,
@@ -22,7 +22,7 @@ const safeDeleteCloudImages = async (publicIds: (string | null | undefined)[]) =
         try {
           await deleteCloudinaryImage(id);
         } catch (err) {
-          console.error("[Cloudinary] delete failed:", id, err);
+          console.error(logMessages.CLOUDINARY_DELETE_FAILED, id, err);
         }
       })
   );
@@ -53,13 +53,13 @@ export class PropertyService implements IPropertyService {
 
   async getById(id: string) {
     const p = await this._repo.findById(id);
-    if (!p) throw new AppError("Property not found", HttpStatus.NOTFOUND);
+    if (!p) throw new AppError(propertyErrorMessages.NOT_FOUND, HttpStatus.NOTFOUND);
     return mapProperty(p);
   }
 
   async getSimilar(id: string, limit = 3) {
     const source = await this._repo.findById(id);
-    if (!source) throw new AppError("Property not found", HttpStatus.NOTFOUND);
+    if (!source) throw new AppError(propertyErrorMessages.NOT_FOUND, HttpStatus.NOTFOUND);
 
     const candidates = await this._repo.findSimilarCandidates(source, SIMILAR_CANDIDATE_POOL_SIZE);
     const ranked = rankSimilarProperties(source, candidates, limit);
@@ -77,8 +77,8 @@ export class PropertyService implements IPropertyService {
 
   async update(id: string, ownerId: string, data: UpdatePropertyDTO) {
     const p = await this._repo.findById(id);
-    if (!p) throw new AppError("Property not found", HttpStatus.NOTFOUND);
-    if (p.ownerId !== ownerId) throw new AppError("Forbidden", HttpStatus.FORBIDDEN);
+    if (!p) throw new AppError(propertyErrorMessages.NOT_FOUND, HttpStatus.NOTFOUND);
+    if (p.ownerId !== ownerId) throw new AppError(propertyErrorMessages.FORBIDDEN, HttpStatus.FORBIDDEN);
 
     const removeIds = new Set((data.removeImageIds ?? []) as string[]);
     const toDelete = (p.images ?? []).filter((img: any) => removeIds.has(img.id)).map((img: any) => img.publicId);
@@ -90,8 +90,8 @@ export class PropertyService implements IPropertyService {
 
   async remove(id: string, ownerId: string) {
     const p = await this._repo.findById(id);
-    if (!p) throw new AppError("Property not found", HttpStatus.NOTFOUND);
-    if (p.ownerId !== ownerId) throw new AppError("Forbidden", HttpStatus.FORBIDDEN);
+    if (!p) throw new AppError(propertyErrorMessages.NOT_FOUND, HttpStatus.NOTFOUND);
+    if (p.ownerId !== ownerId) throw new AppError(propertyErrorMessages.FORBIDDEN, HttpStatus.FORBIDDEN);
     await this._repo.delete(id);
     await this.safeDeleteCloudImages((p.images ?? []).map((img: any) => img.publicId));
   }
@@ -104,7 +104,7 @@ export class PropertyService implements IPropertyService {
           try {
             await deleteCloudinaryImage(id);
           } catch (err) {
-            console.error("[Cloudinary] delete failed:", id, err);
+            console.error(logMessages.CLOUDINARY_DELETE_FAILED, id, err);
           }
         })
     );

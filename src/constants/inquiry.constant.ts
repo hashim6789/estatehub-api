@@ -1,3 +1,11 @@
+export const inquiryEndpoints = {
+  CREATE: "/",
+  MINE: "/mine",
+} as const;
+
+/** Mirrors the Prisma `InquiryStatus` enum (see `prisma/models/enums.prisma`). */
+export const inquiryStatuses = ["PENDING", "CONTACTED", "CLOSED"] as const;
+
 export const inquiryValidationMessages = {
   INVALID_PROPERTY: "Invalid property id",
   NAME_MIN_LENGTH: "Name must contain at least 2 characters",

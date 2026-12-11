@@ -22,6 +22,11 @@ export const authValidationMessages = {
   NAME_MIN_LENGTH: "Name must contain at least 2 characters",
 } as const;
 
+export const authTokenExpiry = {
+  ACCESS_TOKEN: "15m",
+  REFRESH_TOKEN: "7d",
+} as const;
+
 export const authResponseMessages = {
   REGISTER_SUCCESS: "Registration successful",
   LOGIN_SUCCESS: "Login successful",
