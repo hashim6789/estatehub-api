@@ -68,4 +68,40 @@ export const inquiryPaths = {
       },
     },
   },
+  "/inquiries/{id}/status": {
+    parameters: [
+      {
+        name: "id",
+        in: "path",
+        required: true,
+        description: "Inquiry UUID",
+        schema: { type: "string", format: "uuid" },
+      },
+    ],
+    patch: {
+      tags: ["Inquiries"],
+      summary: "Update the status of an inquiry received on your property",
+      operationId: "updateInquiryStatus",
+      security: [{ cookieAuth: [] }],
+      requestBody: {
+        required: true,
+        content: { "application/json": { schema: { $ref: "#/components/schemas/UpdateInquiryStatusRequest" } } },
+      },
+      responses: {
+        "200": successResponse({
+          description: "Inquiry status updated successfully",
+          data: {
+            type: "object",
+            properties: { inquiry: { $ref: "#/components/schemas/OwnerInquiry" } },
+          },
+          message: "Inquiry status updated successfully",
+        }),
+        "400": responseRef("BadRequest"),
+        "401": responseRef("Unauthorized"),
+        "403": responseRef("Forbidden"),
+        "404": responseRef("NotFound"),
+        "500": responseRef("InternalServerError"),
+      },
+    },
+  },
 } as const;

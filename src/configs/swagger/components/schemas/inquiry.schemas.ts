@@ -25,6 +25,13 @@ export const inquirySchemas = {
       createdAt: { type: "string", format: "date-time" },
     },
   },
+  UpdateInquiryStatusRequest: {
+    type: "object",
+    required: ["status"],
+    properties: {
+      status: { $ref: "#/components/schemas/InquiryStatus" },
+    },
+  },
   InquiryPropertySummary: {
     type: "object",
     required: ["id", "title"],
