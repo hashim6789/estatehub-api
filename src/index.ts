@@ -7,6 +7,9 @@ const startServer = (): void => {
     console.log(
       `Real Estate API running at http://localhost:${env.PORT}`
     );
+    console.log(
+      `API documentation (Swagger) at http://localhost:${env.PORT}/api-docs`
+    );
   });
 };
 
