@@ -1,0 +1,64 @@
+﻿import type { Request, Response } from "express";
+import { AppError, extractParam, uploadedImages } from "@/middlewares";
+import { HttpStatus } from "@/constants";
+import { validateRequestBody, validateRequestQuery } from "@/utils";
+import {
+  createPropertySchema,
+  listPropertyQuerySchema,
+  updatePropertySchema,
+} from "@/validators/property";
+import type { IPropertyService } from "@/services/interfaces";
+
+export class PropertyController {
+  constructor(private readonly _service: IPropertyService) {}
+
+  async create(req: Request, res: Response): Promise<void> {
+    const result = validateRequestBody(createPropertySchema, req);
+    if (!result.success) throw new AppError(result.message, HttpStatus.BAD_REQUEST);
+    const property = await this._service.create({
+      ...result.data,
+      ownerId: req.user!.userId,
+      images: await uploadedImages(req),
+    });
+    res.status(HttpStatus.CREATED).json({ data: { property }, message: "Property created" });
+  }
+
+  async list(req: Request, res: Response): Promise<void> {
+    const result = validateRequestQuery(listPropertyQuerySchema, req);
+    if (!result.success) throw new AppError(result.message, HttpStatus.BAD_REQUEST);
+    const { items, pagination } = await this._service.list(result.data);
+    res.status(HttpStatus.OK).json({ data: { properties: items, pagination }, message: "Properties fetched" });
+  }
+
+  async listFeatured(req: Request, res: Response): Promise<void> {
+    const requested = Number(req.query.limit);
+    const limit = Number.isFinite(requested) && requested > 0 ? Math.min(Math.floor(requested), 12) : 3;
+    const properties = await this._service.listFeatured(limit);
+    res.status(HttpStatus.OK).json({ data: { properties }, message: "Featured properties fetched" });
+  }
+
+  async listMine(req: Request, res: Response): Promise<void> {
+    const properties = await this._service.listMine(req.user!.userId);
+    res.status(HttpStatus.OK).json({ data: { properties }, message: "Properties fetched" });
+  }
+
+  async getById(req: Request, res: Response): Promise<void> {
+    const property = await this._service.getById(extractParam(req.params.id));
+    res.status(HttpStatus.OK).json({ data: { property }, message: "Property fetched" });
+  }
+
+  async update(req: Request, res: Response): Promise<void> {
+    const result = validateRequestBody(updatePropertySchema, req);
+    if (!result.success) throw new AppError(result.message, HttpStatus.BAD_REQUEST);
+    const property = await this._service.update(extractParam(req.params.id), req.user!.userId, {
+      ...result.data,
+      images: await uploadedImages(req),
+    });
+    res.status(HttpStatus.OK).json({ data: { property }, message: "Property updated" });
+  }
+
+  async remove(req: Request, res: Response): Promise<void> {
+    await this._service.remove(extractParam(req.params.id), req.user!.userId);
+    res.status(HttpStatus.OK).json({ data: null, message: "Property deleted" });
+  }
+}

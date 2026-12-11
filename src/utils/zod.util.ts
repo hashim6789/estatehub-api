@@ -24,3 +24,14 @@ export function validateRequestBody<T>(schema: ZodSchema<T>, req: Request): Vali
 
   return { success: true, data: parsed.data };
 }
+
+export function validateRequestQuery<T>(schema: ZodSchema<T>, req: Request): ValidationResult<T> {
+  const parsed = schema.safeParse(req.query);
+
+  if (!parsed.success) {
+    const firstError = parsed.error.issues[0]?.message || sharedErrorMessages.INVALID_REQUEST;
+    return { success: false, message: firstError };
+  }
+
+  return { success: true, data: parsed.data };
+}

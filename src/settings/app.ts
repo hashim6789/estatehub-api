@@ -1,5 +1,4 @@
-
-import express, { type Application } from "express";
+﻿import express, { type Application } from "express";
 import cookieParser from "cookie-parser";
 import { corsConfig } from "../configs";
 import router from "@/routers";
