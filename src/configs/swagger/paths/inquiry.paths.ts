@@ -29,4 +29,43 @@ export const inquiryPaths = {
       },
     },
   },
+  "/inquiries/mine": {
+    get: {
+      tags: ["Inquiries"],
+      summary: "List inquiries received on the authenticated owner's properties",
+      operationId: "listMyInquiries",
+      security: [{ cookieAuth: [] }],
+      parameters: [
+        { $ref: "#/components/parameters/Page" },
+        { $ref: "#/components/parameters/Limit" },
+        {
+          name: "propertyId",
+          in: "query",
+          description: "Only inquiries for this property (must belong to the authenticated owner)",
+          schema: { type: "string", format: "uuid" },
+        },
+        {
+          name: "status",
+          in: "query",
+          schema: { $ref: "#/components/schemas/InquiryStatus" },
+        },
+      ],
+      responses: {
+        "200": successResponse({
+          description: "Inquiries fetched successfully",
+          data: {
+            type: "object",
+            properties: {
+              inquiries: { type: "array", items: { $ref: "#/components/schemas/OwnerInquiry" } },
+              pagination: { $ref: "#/components/schemas/PaginationMeta" },
+            },
+          },
+          message: "Inquiries fetched successfully",
+        }),
+        "400": responseRef("BadRequest"),
+        "401": responseRef("Unauthorized"),
+        "500": responseRef("InternalServerError"),
+      },
+    },
+  },
 } as const;

@@ -1,0 +1,24 @@
+export const inquiryValidationMessages = {
+  INVALID_PROPERTY: "Invalid property id",
+  NAME_MIN_LENGTH: "Name must contain at least 2 characters",
+  EMAIL_REQUIRED: "Email is required",
+  INVALID_EMAIL: "Please provide a valid email address",
+  PHONE_MAX_LENGTH: "Phone number must contain at most 20 characters",
+  MESSAGE_MIN_LENGTH: "Message must contain at least 10 characters",
+  MESSAGE_MAX_LENGTH: "Message must contain at most 2000 characters",
+} as const;
+
+export const inquiryErrorMessages = {
+  PROPERTY_NOT_FOUND: "Property not found",
+  DUPLICATE: "You have already submitted an inquiry for this property recently.",
+  TOO_MANY_REQUESTS: "Too many inquiry submissions. Please try again later.",
+} as const;
+
+export const inquiryResponseMessages = {
+  CREATE_SUCCESS: "Inquiry submitted successfully",
+  LIST_SUCCESS: "Inquiries fetched successfully",
+} as const;
+
+export const INQUIRY_DUPLICATE_WINDOW_MS = 24 * 60 * 60 * 1000;
+export const INQUIRY_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+export const INQUIRY_RATE_LIMIT_MAX = 5;

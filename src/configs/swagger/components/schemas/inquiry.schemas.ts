@@ -25,4 +25,32 @@ export const inquirySchemas = {
       createdAt: { type: "string", format: "date-time" },
     },
   },
+  InquiryPropertySummary: {
+    type: "object",
+    required: ["id", "title"],
+    properties: {
+      id: { type: "string", format: "uuid" },
+      title: { type: "string", example: "Sunny 3BHK near metro" },
+    },
+  },
+  OwnerInquiry: {
+    type: "object",
+    required: ["id", "name", "email", "message", "status", "createdAt", "property"],
+    properties: {
+      id: { type: "string", format: "uuid" },
+      name: { type: "string", example: "Ravi Kumar" },
+      email: { type: "string", format: "email", example: "ravi@example.com" },
+      phone: { type: "string", nullable: true, example: "+919812345678" },
+      message: {
+        type: "string",
+        example: "Is this property still available? I would like to schedule a visit this weekend.",
+      },
+      status: { $ref: "#/components/schemas/InquiryStatus" },
+      createdAt: { type: "string", format: "date-time" },
+      property: {
+        nullable: true,
+        allOf: [{ $ref: "#/components/schemas/InquiryPropertySummary" }],
+      },
+    },
+  },
 } as const;

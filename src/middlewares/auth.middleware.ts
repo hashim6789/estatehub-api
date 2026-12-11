@@ -31,3 +31,19 @@ export function authenticate(req: Request, _res: Response, next: NextFunction): 
     return next(new AppError(authErrorMessages.INVALID_TOKEN, HttpStatus.UNAUTHORIZED));
   }
 }
+
+export function optionalAuthenticate(req: Request, _res: Response, next: NextFunction): void {
+  const token = req.cookies?.[cookieTokenFieldNames.ACCESS_TOKEN];
+  if (!token) {
+    return next();
+  }
+
+  try {
+    const payload = jwt.verify(token, env.JWT_ACCESS_SECRET) as AuthPayload;
+    req.user = { userId: payload.userId, role: payload.role };
+  } catch {
+    return next();
+  }
+
+  return next();
+}
