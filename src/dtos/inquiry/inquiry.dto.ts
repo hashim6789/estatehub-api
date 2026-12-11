@@ -1,9 +1,10 @@
 import type { Inquiry } from "@/generated/prisma/client";
-import type { CreateInquiryInput, ListInquiryQuery } from "@/validators/inquiry";
+import type { CreateInquiryInput, ListInquiryQuery, UpdateInquiryStatusInput } from "@/validators/inquiry";
 
-export type { ListInquiryQuery };
+export type { ListInquiryQuery, UpdateInquiryStatusInput };
 
 export type CreateInquiryDTO = CreateInquiryInput & { userId?: string };
+export type UpdateInquiryStatusDTO = UpdateInquiryStatusInput;
 export type InquiryResponseDTO = Pick<Inquiry, "id" | "status" | "createdAt">;
 
 export type InquiryPropertySummary = { id: string; title: string };

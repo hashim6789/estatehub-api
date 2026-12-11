@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
-import { AppError } from "@/middlewares";
+import { AppError, extractParam } from "@/middlewares";
 import { HttpStatus, inquiryResponseMessages } from "@/constants";
 import { validateRequestBody, validateRequestQuery } from "@/utils";
-import { createInquirySchema, listInquiryQuerySchema } from "@/validators/inquiry";
+import { createInquirySchema, listInquiryQuerySchema, updateInquiryStatusSchema } from "@/validators/inquiry";
 import type { IInquiryService } from "@/services/interfaces";
 
 export class InquiryController {
@@ -32,6 +32,22 @@ export class InquiryController {
     res.status(HttpStatus.OK).json({
       data: { inquiries: items, pagination },
       message: inquiryResponseMessages.LIST_SUCCESS,
+    });
+  }
+
+  async updateStatus(req: Request, res: Response): Promise<void> {
+    const result = validateRequestBody(updateInquiryStatusSchema, req);
+    if (!result.success) throw new AppError(result.message, HttpStatus.BAD_REQUEST);
+
+    const inquiry = await this._service.updateStatusForOwner(
+      extractParam(req.params.id),
+      req.user!.userId,
+      result.data
+    );
+
+    res.status(HttpStatus.OK).json({
+      data: { inquiry },
+      message: inquiryResponseMessages.STATUS_UPDATE_SUCCESS,
     });
   }
 }

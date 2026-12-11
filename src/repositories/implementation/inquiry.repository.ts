@@ -1,5 +1,5 @@
 import { prisma } from "@/configs";
-import type { Inquiry, Prisma } from "@/generated/prisma/client";
+import type { Inquiry, InquiryStatus, Prisma } from "@/generated/prisma/client";
 import type { CreateInquiryDTO, ListInquiryQuery } from "@/dtos/inquiry";
 import type { PaginatedItems } from "@/dtos/shared";
 import { paginate } from "@/utils";
@@ -47,6 +47,21 @@ export class InquiryRepository implements IInquiryRepository {
           ...args,
         }),
       count: () => prisma.inquiry.count({ where }),
+    });
+  }
+
+  async findById(id: string) {
+    return prisma.inquiry.findUnique({
+      where: { id },
+      include: { property: { select: { id: true, title: true, ownerId: true } } },
+    });
+  }
+
+  async updateStatus(id: string, status: InquiryStatus) {
+    return prisma.inquiry.update({
+      where: { id },
+      data: { status },
+      include: { property: { select: { id: true, title: true } } },
     });
   }
 }

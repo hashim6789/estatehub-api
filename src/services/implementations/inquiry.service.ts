@@ -7,6 +7,7 @@ import {
   type InquiryResponseDTO,
   type ListInquiryQuery,
   type OwnerInquiryDTO,
+  type UpdateInquiryStatusDTO,
 } from "@/dtos/inquiry";
 import type { PaginatedServiceResult } from "@/dtos/shared";
 import { buildPaginationMeta } from "@/utils/pagination.util";
@@ -45,5 +46,21 @@ export class InquiryService implements IInquiryService {
       items: items.map(mapOwnerInquiry),
       pagination: buildPaginationMeta(query.page, query.limit, total),
     };
+  }
+
+  async updateStatusForOwner(
+    inquiryId: string,
+    ownerId: string,
+    data: UpdateInquiryStatusDTO
+  ): Promise<OwnerInquiryDTO> {
+    const inquiry = await this._repo.findById(inquiryId);
+    if (!inquiry) {
+      throw new AppError(inquiryErrorMessages.NOT_FOUND, HttpStatus.NOTFOUND);
+    }
+    if (inquiry.property?.ownerId !== ownerId) {
+      throw new AppError(inquiryErrorMessages.FORBIDDEN, HttpStatus.FORBIDDEN);
+    }
+
+    return mapOwnerInquiry(await this._repo.updateStatus(inquiryId, data.status));
   }
 }

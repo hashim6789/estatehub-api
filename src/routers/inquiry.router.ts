@@ -20,4 +20,11 @@ inquiryRouter.get(
   controller.listMine.bind(controller)
 );
 
+// Update the status of an inquiry received on the owner's own property
+inquiryRouter.patch(
+  inquiryEndpoints.STATUS,
+  authenticate,
+  controller.updateStatus.bind(controller)
+);
+
 export default inquiryRouter;

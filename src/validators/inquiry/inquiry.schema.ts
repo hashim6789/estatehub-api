@@ -31,5 +31,10 @@ export const listInquiryQuerySchema = paginationQuerySchema.extend({
   status: z.preprocess(emptyToUndefined, z.enum(inquiryStatuses).optional()),
 });
 
+export const updateInquiryStatusSchema = z.object({
+  status: z.enum(inquiryStatuses, { message: inquiryValidationMessages.INVALID_STATUS }),
+});
+
 export type CreateInquiryInput = z.infer<typeof createInquirySchema>;
 export type ListInquiryQuery = z.infer<typeof listInquiryQuerySchema>;
+export type UpdateInquiryStatusInput = z.infer<typeof updateInquiryStatusSchema>;

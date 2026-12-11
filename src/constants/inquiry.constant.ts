@@ -1,6 +1,7 @@
 export const inquiryEndpoints = {
   CREATE: "/",
   MINE: "/mine",
+  STATUS: "/:id/status",
 } as const;
 
 /** Mirrors the Prisma `InquiryStatus` enum (see `prisma/models/enums.prisma`). */
@@ -14,9 +15,12 @@ export const inquiryValidationMessages = {
   PHONE_MAX_LENGTH: "Phone number must contain at most 20 characters",
   MESSAGE_MIN_LENGTH: "Message must contain at least 10 characters",
   MESSAGE_MAX_LENGTH: "Message must contain at most 2000 characters",
+  INVALID_STATUS: "Invalid inquiry status",
 } as const;
 
 export const inquiryErrorMessages = {
+  NOT_FOUND: "Inquiry not found",
+  FORBIDDEN: "Forbidden",
   PROPERTY_NOT_FOUND: "Property not found",
   DUPLICATE: "You have already submitted an inquiry for this property recently.",
   TOO_MANY_REQUESTS: "Too many inquiry submissions. Please try again later.",
@@ -25,6 +29,7 @@ export const inquiryErrorMessages = {
 export const inquiryResponseMessages = {
   CREATE_SUCCESS: "Inquiry submitted successfully",
   LIST_SUCCESS: "Inquiries fetched successfully",
+  STATUS_UPDATE_SUCCESS: "Inquiry status updated successfully",
 } as const;
 
 export const INQUIRY_DUPLICATE_WINDOW_MS = 24 * 60 * 60 * 1000;
