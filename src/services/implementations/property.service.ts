@@ -9,7 +9,10 @@ import {
 } from "@/dtos/property";
 import type { IPropertyService } from "../interfaces/property.service.interface";
 import { buildPaginationMeta } from "@/utils/pagination.util";
+import { rankSimilarProperties } from "@/utils/property-similarity.util";
 import { deleteCloudinaryImage } from "@/utils/cloudinary.util";
+
+const SIMILAR_CANDIDATE_POOL_SIZE = 100;
 
 const safeDeleteCloudImages = async (publicIds: (string | null | undefined)[]) => {
   await Promise.all(
@@ -52,6 +55,24 @@ export class PropertyService implements IPropertyService {
     const p = await this._repo.findById(id);
     if (!p) throw new AppError("Property not found", HttpStatus.NOTFOUND);
     return mapProperty(p);
+  }
+
+  async getSimilar(id: string, limit = 3) {
+    const source = await this._repo.findById(id);
+    if (!source) throw new AppError("Property not found", HttpStatus.NOTFOUND);
+
+    const candidates = await this._repo.findSimilarCandidates(source, SIMILAR_CANDIDATE_POOL_SIZE);
+    const ranked = rankSimilarProperties(source, candidates, limit);
+
+    if (ranked.length < limit) {
+      const fallback = await this._repo.findFallbackProperties(
+        [source.id, ...ranked.map((property) => property.id)],
+        limit - ranked.length
+      );
+      return [...ranked, ...fallback].map(mapProperty);
+    }
+
+    return ranked.map(mapProperty);
   }
 
   async update(id: string, ownerId: string, data: UpdatePropertyDTO) {

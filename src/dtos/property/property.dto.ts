@@ -1,4 +1,4 @@
-﻿import type { Prisma } from "@/generated/prisma/client";
+﻿import type { Prisma, Property } from "@/generated/prisma/client";
 import type { CreatePropertyInput, ListPropertyQuery, UpdatePropertyInput } from "@/validators/property";
 import type { PaginatedServiceResult } from "@/dtos/shared";
 
@@ -8,6 +8,7 @@ export type UploadedImage = { url: string; publicId: string | null; sortOrder: n
 export type CreatePropertyDTO = CreatePropertyInput & { ownerId: string; images?: UploadedImage[] };
 export type UpdatePropertyDTO = UpdatePropertyInput & { images?: UploadedImage[] };
 export type PropertyListResult = PaginatedServiceResult<any>;
+export type SimilarPropertySource = Pick<Property, "id" | "city" | "propertyType">;
 
 export const propertyInclude = {
   images: { orderBy: { sortOrder: "asc" as const } },

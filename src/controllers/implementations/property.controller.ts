@@ -42,6 +42,13 @@ export class PropertyController {
     res.status(HttpStatus.OK).json({ data: { properties }, message: "Properties fetched" });
   }
 
+  async listSimilar(req: Request, res: Response): Promise<void> {
+    const requested = Number(req.query.limit);
+    const limit = Number.isFinite(requested) && requested > 0 ? Math.min(Math.floor(requested), 12) : 3;
+    const properties = await this._service.getSimilar(extractParam(req.params.id), limit);
+    res.status(HttpStatus.OK).json({ data: { properties }, message: "Similar properties fetched" });
+  }
+
   async getById(req: Request, res: Response): Promise<void> {
     const property = await this._service.getById(extractParam(req.params.id));
     res.status(HttpStatus.OK).json({ data: { property }, message: "Property fetched" });

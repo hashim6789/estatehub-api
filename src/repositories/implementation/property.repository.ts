@@ -5,6 +5,7 @@ import {
   propertySortOrderBy,
   type CreatePropertyDTO,
   type ListPropertyQuery,
+  type SimilarPropertySource,
   type UpdatePropertyDTO,
 } from "@/dtos/property";
 import type { Prisma } from "@/generated/prisma/client";
@@ -80,6 +81,34 @@ export class PropertyRepository implements IPropertyRepository {
 
   async findById(id: string) {
     return prisma.property.findUnique({ where: { id }, include: propertyInclude });
+  }
+
+  async findSimilarCandidates(source: SimilarPropertySource, take: number) {
+    return prisma.property.findMany({
+      where: {
+        isPublished: true,
+        id: { not: source.id },
+        OR: [
+          { city: { equals: source.city, mode: "insensitive" } },
+          { propertyType: source.propertyType },
+        ],
+      },
+      include: propertyInclude,
+      orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+      take,
+    });
+  }
+
+  async findFallbackProperties(excludeIds: string[], take: number) {
+    return prisma.property.findMany({
+      where: {
+        isPublished: true,
+        ...(excludeIds.length ? { id: { notIn: excludeIds } } : {}),
+      },
+      include: propertyInclude,
+      orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+      take,
+    });
   }
 
   async update(id: string, data: UpdatePropertyDTO) {

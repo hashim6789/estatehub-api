@@ -105,6 +105,29 @@ export const propertyPaths = {
       },
     },
   },
+  "/properties/{id}/similar": {
+    parameters: [
+      { $ref: "#/components/parameters/PropertyId" },
+      {
+        name: "limit",
+        in: "query",
+        description: "Max items to return (default 3, capped at 12)",
+        schema: { type: "integer", minimum: 1, maximum: 12, default: 3 },
+      },
+    ],
+    get: {
+      tags: ["Properties"],
+      summary: "List properties similar to the given property",
+      operationId: "listSimilarProperties",
+      description:
+        "Content-based ranking over a bounded published candidate pool (same city or property type): same city/type/listing type, bedroom and price/area-band closeness, featured boost. The source property and unpublished properties are excluded; featured/newest published properties fill short results.",
+      responses: {
+        "200": successResponse({ description: "Similar properties fetched", data: propertiesData, message: "Similar properties fetched" }),
+        "404": responseRef("NotFound"),
+        "500": responseRef("InternalServerError"),
+      },
+    },
+  },
   "/properties/{id}": {
     parameters: [{ $ref: "#/components/parameters/PropertyId" }],
     get: {
