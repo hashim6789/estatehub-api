@@ -26,7 +26,6 @@ app.use(
   })
 );
 
-// Global middlewares
 app.use(corsConfig);
 app.use(apiRateLimiter);
 app.use(express.json());

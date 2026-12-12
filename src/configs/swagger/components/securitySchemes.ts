@@ -1,11 +1,7 @@
 /**
- * Cookie-based security schemes.
- *
- * `POST /auth/login` sets httpOnly `accessToken` (15m) and `refreshToken`
- * (7d, path `/api/auth`) cookies, and the `authenticate` middleware only
- * reads the `accessToken` cookie. In Swagger UI press **Authorize** and
- * paste the access-token value as the `cookieAuth` value (or just log in
- * via the UI — the cookies are then sent automatically by the browser).
+ * Cookie auth for Swagger UI: `POST /auth/login` sets httpOnly `accessToken`
+ * (15m) and `refreshToken` (7d, path `/api/auth`). Press Authorize and paste
+ * the access token, or log in via the UI so cookies are sent automatically.
  */
 export const securitySchemes = {
   cookieAuth: {

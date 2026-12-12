@@ -57,7 +57,6 @@ export const isImageBuffer = (buffer: Buffer): boolean => {
   return false;
 };
 
-/** Declared mimetype must be an image AND the bytes must actually be one. */
 export const isImageFile = (file: Express.Multer.File): boolean =>
   file.mimetype.startsWith("image/") && isImageBuffer(file.buffer);
 

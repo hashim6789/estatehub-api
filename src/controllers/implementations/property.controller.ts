@@ -64,8 +64,6 @@ export class PropertyController {
     if (!result.success) throw new AppError(result.message, HttpStatus.BAD_REQUEST);
     const files = uploadedFiles(req);
     assertImageFiles(files);
-    // The property must still have at least one image after this edit:
-    // existing images kept (not marked for removal) + newly uploaded files.
     const existing = await this._service.getById(extractParam(req.params.id));
     const removeIds = new Set(result.data.removeImageIds ?? []);
     const remainingImages = (existing.images ?? []).filter((img: { id: string }) => !removeIds.has(img.id)).length;
