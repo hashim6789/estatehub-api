@@ -81,6 +81,8 @@ export const inquiryPaths = {
     patch: {
       tags: ["Inquiries"],
       summary: "Update the status of an inquiry received on your property",
+      description:
+        "Status transitions must move forward only: PENDING -> CONTACTED or CLOSED, CONTACTED -> CLOSED. CLOSED is terminal. Backwards, same-status, or any transition out of CLOSED is rejected with 400.",
       operationId: "updateInquiryStatus",
       security: [{ cookieAuth: [] }],
       requestBody: {

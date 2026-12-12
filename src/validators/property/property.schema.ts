@@ -13,11 +13,11 @@ const formBoolean = z.preprocess(
 );
 
 const base = {
-  title: z.string().min(3),
-  description: z.string().min(10),
+  title: z.string().trim().min(3),
+  description: z.string().trim().min(10),
   price: z.coerce.number().positive(),
-  city: z.string().min(2),
-  address: z.string().min(5),
+  city: z.string().trim().min(2),
+  address: z.string().trim().min(5),
   propertyType: z.enum(propertyTypes),
   listingType: z.enum(listingTypes),
   bedrooms: z.coerce.number().int().min(0),

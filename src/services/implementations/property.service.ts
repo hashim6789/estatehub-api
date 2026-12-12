@@ -1,5 +1,5 @@
 ﻿import { AppError } from "@/middlewares";
-import { HttpStatus, logMessages, propertyErrorMessages } from "@/constants";
+import { HttpStatus, logMessages, propertyErrorMessages, uploadErrorMessages } from "@/constants";
 import type { IPropertyRepository } from "@/repositories/interfaces";
 import {
   mapProperty,
@@ -32,6 +32,9 @@ export class PropertyService implements IPropertyService {
   constructor(private _repo: IPropertyRepository) {}
 
   async create(data: CreatePropertyDTO) {
+    if (!data.images?.length) {
+      throw new AppError(uploadErrorMessages.AT_LEAST_ONE_IMAGE_REQUIRED, HttpStatus.BAD_REQUEST);
+    }
     return mapProperty(await this._repo.create(data));
   }
 
@@ -81,6 +84,10 @@ export class PropertyService implements IPropertyService {
     if (p.ownerId !== ownerId) throw new AppError(propertyErrorMessages.FORBIDDEN, HttpStatus.FORBIDDEN);
 
     const removeIds = new Set((data.removeImageIds ?? []) as string[]);
+    const remainingImages = (p.images ?? []).filter((img: any) => !removeIds.has(img.id)).length;
+    if (remainingImages + (data.images?.length ?? 0) < 1) {
+      throw new AppError(uploadErrorMessages.AT_LEAST_ONE_IMAGE_REQUIRED, HttpStatus.BAD_REQUEST);
+    }
     const toDelete = (p.images ?? []).filter((img: any) => removeIds.has(img.id)).map((img: any) => img.publicId);
     const updated = await this._repo.update(id, data);
     await safeDeleteCloudImages(toDelete);

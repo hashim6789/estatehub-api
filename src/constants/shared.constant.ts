@@ -6,6 +6,7 @@ export const sharedErrorMessages = {
 
 export const uploadErrorMessages = {
   ONLY_IMAGE_FILES_ALLOWED: "Only image files are allowed",
+  AT_LEAST_ONE_IMAGE_REQUIRED: "At least one image is required",
 } as const;
 
 export const cloudinaryErrorMessages = {

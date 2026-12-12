@@ -1,6 +1,6 @@
 ﻿import type { Request, Response } from "express";
-import { AppError, extractParam, uploadedImages } from "@/middlewares";
-import { HttpStatus, propertyResponseMessages } from "@/constants";
+import { AppError, assertImageFiles, extractParam, uploadedFiles, uploadedImages } from "@/middlewares";
+import { HttpStatus, propertyResponseMessages, uploadErrorMessages } from "@/constants";
 import { validateRequestBody, validateRequestQuery } from "@/utils";
 import {
   createPropertySchema,
@@ -15,6 +15,11 @@ export class PropertyController {
   async create(req: Request, res: Response): Promise<void> {
     const result = validateRequestBody(createPropertySchema, req);
     if (!result.success) throw new AppError(result.message, HttpStatus.BAD_REQUEST);
+    const files = uploadedFiles(req);
+    if (!files.length) {
+      throw new AppError(uploadErrorMessages.AT_LEAST_ONE_IMAGE_REQUIRED, HttpStatus.BAD_REQUEST);
+    }
+    assertImageFiles(files);
     const property = await this._service.create({
       ...result.data,
       ownerId: req.user!.userId,
@@ -57,6 +62,16 @@ export class PropertyController {
   async update(req: Request, res: Response): Promise<void> {
     const result = validateRequestBody(updatePropertySchema, req);
     if (!result.success) throw new AppError(result.message, HttpStatus.BAD_REQUEST);
+    const files = uploadedFiles(req);
+    assertImageFiles(files);
+    // The property must still have at least one image after this edit:
+    // existing images kept (not marked for removal) + newly uploaded files.
+    const existing = await this._service.getById(extractParam(req.params.id));
+    const removeIds = new Set(result.data.removeImageIds ?? []);
+    const remainingImages = (existing.images ?? []).filter((img: { id: string }) => !removeIds.has(img.id)).length;
+    if (remainingImages + files.length < 1) {
+      throw new AppError(uploadErrorMessages.AT_LEAST_ONE_IMAGE_REQUIRED, HttpStatus.BAD_REQUEST);
+    }
     const property = await this._service.update(extractParam(req.params.id), req.user!.userId, {
       ...result.data,
       images: await uploadedImages(req),
