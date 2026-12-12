@@ -7,7 +7,6 @@ const router = Router();
 
 const authController = authComposer();
 
-// Auth routes
 router.post(authEndpoints.REGISTER, authController.register.bind(authController));
 router.post(authEndpoints.LOGIN, authController.login.bind(authController));
 router.get(authEndpoints.ME, authenticate, authController.me.bind(authController));

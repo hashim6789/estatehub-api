@@ -7,6 +7,17 @@ export const inquiryEndpoints = {
 /** Mirrors the Prisma `InquiryStatus` enum (see `prisma/models/enums.prisma`). */
 export const inquiryStatuses = ["PENDING", "CONTACTED", "CLOSED"] as const;
 
+/**
+ * Allowed status transitions, in order:
+ * PENDING -> CONTACTED | CLOSED, CONTACTED -> CLOSED, CLOSED is terminal.
+ * No backwards, same-status, or out-of-CLOSED transitions.
+ */
+export const inquiryStatusTransitions = {
+  PENDING: ["CONTACTED", "CLOSED"],
+  CONTACTED: ["CLOSED"],
+  CLOSED: [],
+} as const;
+
 export const inquiryValidationMessages = {
   INVALID_PROPERTY: "Invalid property id",
   NAME_MIN_LENGTH: "Name must contain at least 2 characters",
@@ -24,6 +35,8 @@ export const inquiryErrorMessages = {
   PROPERTY_NOT_FOUND: "Property not found",
   DUPLICATE: "You have already submitted an inquiry for this property recently.",
   TOO_MANY_REQUESTS: "Too many inquiry submissions. Please try again later.",
+  INVALID_STATUS_TRANSITION:
+    "Invalid status transition. Status can only move pending to contacted or closed, and contacted to closed.",
 } as const;
 
 export const inquiryResponseMessages = {

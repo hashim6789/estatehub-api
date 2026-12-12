@@ -58,7 +58,9 @@ export const propertyPaths = {
     },
     post: {
       tags: ["Properties"],
-      summary: "Create a property (with optional image uploads)",
+      summary: "Create a property (requires at least one image upload)",
+      description:
+        "At least one image file is required (JPEG/PNG/GIF/WebP/BMP/AVIF, max 5MB each, up to 6). File contents are verified by signature, not just declared mimetype — non-image files (PDF, DOCX, etc.) are rejected with 400. Text fields are trimmed before validation/storage.",
       operationId: "createProperty",
       security: [{ cookieAuth: [] }],
       requestBody: {
@@ -143,6 +145,8 @@ export const propertyPaths = {
     put: {
       tags: ["Properties"],
       summary: "Update a property owned by the authenticated user",
+      description:
+        "The property must keep at least one image after the edit (kept existing images + newly uploaded files, minus removeImageIds). Uploaded files are verified as real images by signature.",
       operationId: "updateProperty",
       security: [{ cookieAuth: [] }],
       requestBody: {

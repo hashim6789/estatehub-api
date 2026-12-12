@@ -6,6 +6,7 @@ export const sharedErrorMessages = {
 
 export const uploadErrorMessages = {
   ONLY_IMAGE_FILES_ALLOWED: "Only image files are allowed",
+  AT_LEAST_ONE_IMAGE_REQUIRED: "At least one image is required",
 } as const;
 
 export const cloudinaryErrorMessages = {
@@ -25,14 +26,12 @@ export const cloudinaryFolders = {
   PROPERTY_IMAGES: "india-dits/properties",
 } as const;
 
-/** Top-level mounts under `/api` (see `src/settings/app.ts`). */
 export const apiRoutes = {
   AUTH: "/auth",
   INQUIRIES: "/inquiries",
   PROPERTIES: "/properties",
 } as const;
 
-/** Application-level paths mounted in `src/settings/app.ts`. */
 export const appRoutes = {
   API: "/api",
   SWAGGER_DOCS: "/api-docs",

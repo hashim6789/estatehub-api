@@ -9,16 +9,8 @@ import {
 import { authPaths, inquiryPaths, propertyPaths } from "./swagger/paths";
 
 /**
- * OpenAPI 3.0 specification for the Real Estate API — assembled here from
- * the modular parts under `./swagger/`:
- *
- * - `swagger/components/securitySchemes.ts` — cookie auth schemes
- * - `swagger/components/schemas/*.schemas.ts` — shared / auth / property / inquiry schemas
- * - `swagger/components/parameters.ts`, `swagger/components/responses.ts` — reusable parameters & responses
- * - `swagger/paths/*.paths.ts` — auth / property / inquiry endpoints
- *
- * Served by Swagger UI at `/api-docs` (see `src/settings/app.ts`).
- * Paths are relative to the `/api` server base, e.g.
+ * OpenAPI spec assembled from ./swagger/ (components + paths), served at
+ * `/api-docs`. Paths are relative to the `/api` server base, e.g.
  * `POST /auth/login` == `POST /api/auth/login`.
  */
 export const swaggerSpec = {

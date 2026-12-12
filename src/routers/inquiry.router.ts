@@ -13,14 +13,12 @@ inquiryRouter.post(
   controller.create.bind(controller)
 );
 
-// Inquiries received on the authenticated owner's own properties
 inquiryRouter.get(
   inquiryEndpoints.MINE,
   authenticate,
   controller.listMine.bind(controller)
 );
 
-// Update the status of an inquiry received on the owner's own property
 inquiryRouter.patch(
   inquiryEndpoints.STATUS,
   authenticate,

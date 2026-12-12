@@ -57,7 +57,6 @@ export const scoreSimilarity = (source: SimilarityProperty, candidate: Similarit
   return score;
 };
 
-/** Excludes the source itself, then ranks by score, featured flag, and recency. */
 export const rankSimilarProperties = <T extends SimilarityProperty>(
   source: SimilarityProperty,
   candidates: readonly T[],

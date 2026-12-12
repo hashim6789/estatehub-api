@@ -1,5 +1,10 @@
 import { AppError } from "@/middlewares";
-import { HttpStatus, INQUIRY_DUPLICATE_WINDOW_MS, inquiryErrorMessages } from "@/constants";
+import {
+  HttpStatus,
+  INQUIRY_DUPLICATE_WINDOW_MS,
+  inquiryErrorMessages,
+  inquiryStatusTransitions,
+} from "@/constants";
 import {
   mapInquiryResponse,
   mapOwnerInquiry,
@@ -59,6 +64,13 @@ export class InquiryService implements IInquiryService {
     }
     if (inquiry.property?.ownerId !== ownerId) {
       throw new AppError(inquiryErrorMessages.FORBIDDEN, HttpStatus.FORBIDDEN);
+    }
+
+    const allowedNextStatuses = inquiryStatusTransitions[
+      inquiry.status as keyof typeof inquiryStatusTransitions
+    ] as readonly string[];
+    if (!allowedNextStatuses.includes(data.status)) {
+      throw new AppError(inquiryErrorMessages.INVALID_STATUS_TRANSITION, HttpStatus.BAD_REQUEST);
     }
 
     return mapOwnerInquiry(await this._repo.updateStatus(inquiryId, data.status));

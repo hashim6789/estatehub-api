@@ -1,6 +1,5 @@
 const errorRef = { $ref: "#/components/schemas/Error" } as const;
 
-/** Builds a `{ error }` response (the shape returned by the error handler). */
 export const errorResponse = (description: string, example?: string) => ({
   description,
   content: {
@@ -11,10 +10,6 @@ export const errorResponse = (description: string, example?: string) => ({
   },
 });
 
-/**
- * Builds a success response in the API's `{ data, message }` envelope.
- * `data` is the schema for the `data` property; `message` is its example.
- */
 export const successResponse = ({
   description,
   data,
@@ -55,7 +50,6 @@ export const sharedResponses = {
   InternalServerError: errorResponse("Internal server error"),
 } as const;
 
-/** `$ref` to a shared response, e.g. `responses.BadRequest` -> `{ $ref: "..." }`. */
 export const responseRef = (name: keyof typeof sharedResponses) => ({
   $ref: `#/components/responses/${name}`,
 });
