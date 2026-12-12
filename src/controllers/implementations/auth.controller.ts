@@ -4,7 +4,12 @@ import { IAuthService } from "@/services/interfaces";
 import { validateRequestBody } from "@/utils";
 import { loginSchema, registerSchema } from "@/validators/auth";
 import { AppError } from "@/middlewares";
-import { HttpStatus } from "@/constants";
+import { authErrorMessages, authResponseMessages, HttpStatus } from "@/constants";
+import {
+  accessTokenCookieOptions,
+  cookieTokenFieldNames,
+  refreshTokenCookieOptions,
+} from "@/configs";
 
 export class AuthController implements IAuthController {
   constructor(private readonly _service: IAuthService) {}
@@ -17,7 +22,10 @@ export class AuthController implements IAuthController {
 
     const user = await this._service.register(result.data);
 
-    res.status(HttpStatus.CREATED).json(user);
+    res.status(HttpStatus.CREATED).json({
+      data: { user },
+      message: authResponseMessages.REGISTER_SUCCESS,
+    });
   }
 
   async login(req: Request, res: Response): Promise<void> {
@@ -26,8 +34,67 @@ export class AuthController implements IAuthController {
       throw new AppError(result.message, HttpStatus.BAD_REQUEST);
     }
 
-    const authResult = await this._service.login(result.data);
+    const { user, accessToken, refreshToken } = await this._service.login(result.data);
 
-    res.status(HttpStatus.OK).json(authResult);
+    res.cookie(
+      cookieTokenFieldNames.ACCESS_TOKEN,
+      accessToken,
+      accessTokenCookieOptions
+    );
+
+    res.cookie(
+      cookieTokenFieldNames.REFRESH_TOKEN,
+      refreshToken,
+      refreshTokenCookieOptions
+    );
+
+    res.status(HttpStatus.OK).json({
+      data: { user },
+      message: authResponseMessages.LOGIN_SUCCESS,
+    });
+  }
+
+  async me(req: Request, res: Response): Promise<void> {
+    const userId = req.user?.userId;
+    if (!userId) {
+      throw new AppError(authErrorMessages.UNAUTHORIZED, HttpStatus.UNAUTHORIZED);
+    }
+
+    const user = await this._service.me(userId);
+
+    res.status(HttpStatus.OK).json({
+      data: { user },
+      message: authResponseMessages.PROFILE_FETCH_SUCCESS,
+    });
+  }
+
+  async logout(_req: Request, res: Response): Promise<void> {
+    res.clearCookie(cookieTokenFieldNames.ACCESS_TOKEN, { ...accessTokenCookieOptions, maxAge: 0 });
+    res.clearCookie(cookieTokenFieldNames.REFRESH_TOKEN, { ...refreshTokenCookieOptions, maxAge: 0 });
+
+    res.status(HttpStatus.OK).json({
+      data: null,
+      message: authResponseMessages.LOGOUT_SUCCESS,
+    });
+  }
+
+  async refresh(req: Request, res: Response): Promise<void> {
+    const refreshToken = req.cookies?.[cookieTokenFieldNames.REFRESH_TOKEN];
+    if (!refreshToken) {
+      throw new AppError(authErrorMessages.UNAUTHORIZED, HttpStatus.UNAUTHORIZED);
+    }
+
+    const { accessToken } = await this._service.refresh(refreshToken);
+
+    res.cookie(
+      cookieTokenFieldNames.ACCESS_TOKEN,
+      accessToken,
+      accessTokenCookieOptions
+    );
+
+    res.status(HttpStatus.OK).json({
+      data: null,
+      message: authResponseMessages.TOKEN_REFRESH_SUCCESS,
+    });
   }
 }
