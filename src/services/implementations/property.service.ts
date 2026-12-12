@@ -1,16 +1,16 @@
-﻿import { AppError } from "@/middlewares";
-import { HttpStatus, logMessages, propertyErrorMessages, uploadErrorMessages } from "@/constants";
-import type { IPropertyRepository } from "@/repositories/interfaces";
+﻿import { AppError } from "@/middlewares/index.js";
+import { HttpStatus, logMessages, propertyErrorMessages, uploadErrorMessages } from "@/constants/index.js";
+import type { IPropertyRepository } from "@/repositories/interfaces/index.js";
 import {
   mapProperty,
   type CreatePropertyDTO,
   type ListPropertyQuery,
   type UpdatePropertyDTO,
-} from "@/dtos/property";
-import type { IPropertyService } from "../interfaces/property.service.interface";
-import { buildPaginationMeta } from "@/utils/pagination.util";
-import { rankSimilarProperties } from "@/utils/property-similarity.util";
-import { deleteCloudinaryImage } from "@/utils/cloudinary.util";
+} from "@/dtos/property/index.js";
+import type { IPropertyService } from "../interfaces/property.service.interface.js";
+import { buildPaginationMeta } from "@/utils/pagination.util.js";
+import { rankSimilarProperties } from "@/utils/property-similarity.util.js";
+import { deleteCloudinaryImage } from "@/utils/cloudinary.util.js";
 
 const SIMILAR_CANDIDATE_POOL_SIZE = 100;
 
@@ -35,7 +35,9 @@ export class PropertyService implements IPropertyService {
     if (!data.images?.length) {
       throw new AppError(uploadErrorMessages.AT_LEAST_ONE_IMAGE_REQUIRED, HttpStatus.BAD_REQUEST);
     }
-    return mapProperty(await this._repo.create(data));
+    const { role, ...rest } = data;
+    const isFeatured = role === "ADMIN" ? rest.isFeatured : undefined;
+    return mapProperty(await this._repo.create({ ...rest, isFeatured }));
   }
 
   async list(query: ListPropertyQuery) {
@@ -50,19 +52,27 @@ export class PropertyService implements IPropertyService {
     return (await this._repo.findFeatured(limit)).map(mapProperty);
   }
 
-  async listMine(ownerId: string) {
-    return (await this._repo.findByOwner(ownerId)).map(mapProperty);
+  async listMine(ownerId: string, query: { page: number; limit: number }) {
+    const { items, total } = await this._repo.findByOwner(ownerId, query);
+    return {
+      items: items.map(mapProperty),
+      pagination: buildPaginationMeta(query.page, query.limit, total),
+    };
   }
 
-  async getById(id: string) {
+  async getById(id: string, requesterId?: string) {
     const p = await this._repo.findById(id);
-    if (!p) throw new AppError(propertyErrorMessages.NOT_FOUND, HttpStatus.NOTFOUND);
+    if (!p || (!p.isPublished && p.ownerId !== requesterId)) {
+      throw new AppError(propertyErrorMessages.NOT_FOUND, HttpStatus.NOTFOUND);
+    }
     return mapProperty(p);
   }
 
-  async getSimilar(id: string, limit = 3) {
+  async getSimilar(id: string, limit = 3, requesterId?: string) {
     const source = await this._repo.findById(id);
-    if (!source) throw new AppError(propertyErrorMessages.NOT_FOUND, HttpStatus.NOTFOUND);
+    if (!source || (!source.isPublished && source.ownerId !== requesterId)) {
+      throw new AppError(propertyErrorMessages.NOT_FOUND, HttpStatus.NOTFOUND);
+    }
 
     const candidates = await this._repo.findSimilarCandidates(source, SIMILAR_CANDIDATE_POOL_SIZE);
     const ranked = rankSimilarProperties(source, candidates, limit);
@@ -89,7 +99,9 @@ export class PropertyService implements IPropertyService {
       throw new AppError(uploadErrorMessages.AT_LEAST_ONE_IMAGE_REQUIRED, HttpStatus.BAD_REQUEST);
     }
     const toDelete = (p.images ?? []).filter((img: any) => removeIds.has(img.id)).map((img: any) => img.publicId);
-    const updated = await this._repo.update(id, data);
+    const { role, ...restData } = data;
+    const gatedData = role === "ADMIN" ? restData : { ...restData, isFeatured: undefined };
+    const updated = await this._repo.update(id, gatedData);
     await safeDeleteCloudImages(toDelete);
 
     return mapProperty(updated);

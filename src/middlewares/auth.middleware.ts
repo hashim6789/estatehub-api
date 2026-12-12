@@ -1,12 +1,14 @@
 ﻿import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-import { env, cookieTokenFieldNames } from "@/configs";
-import { authErrorMessages, HttpStatus } from "@/constants";
-import { AppError } from "./errorHandler.middliware";
+import { env, cookieTokenFieldNames } from "@/configs/index.js";
+import { authErrorMessages, HttpStatus } from "@/constants/index.js";
+import { UserRepository } from "@/repositories/implementation/index.js";
+import { AppError } from "./errorHandler.middliware.js";
 
 export interface AuthPayload {
   userId: string;
   role: string;
+  typ?: string;
 }
 
 declare global {
@@ -17,32 +19,45 @@ declare global {
   }
 }
 
-export function authenticate(req: Request, _res: Response, next: NextFunction): void {
+const userRepository = new UserRepository();
+
+/** Verifies the access token AND that the account still exists and is active. */
+const verifyActiveAccessToken = async (token: string): Promise<AuthPayload> => {
+  const payload = jwt.verify(token, env.JWT_ACCESS_SECRET) as AuthPayload;
+  if (payload.typ !== "access") {
+    throw new Error("Not an access token");
+  }
+  const user = await userRepository.findById(payload.userId);
+  if (!user || !user.isActive) {
+    throw new Error("Account no longer active");
+  }
+  return { userId: user.id, role: user.role, typ: "access" };
+};
+
+export async function authenticate(req: Request, _res: Response, next: NextFunction): Promise<void> {
   const token = req.cookies?.[cookieTokenFieldNames.ACCESS_TOKEN];
   if (!token) {
     return next(new AppError(authErrorMessages.UNAUTHORIZED, HttpStatus.UNAUTHORIZED));
   }
 
   try {
-    const payload = jwt.verify(token, env.JWT_ACCESS_SECRET) as AuthPayload;
-    req.user = { userId: payload.userId, role: payload.role };
+    req.user = await verifyActiveAccessToken(token);
     return next();
   } catch {
     return next(new AppError(authErrorMessages.INVALID_TOKEN, HttpStatus.UNAUTHORIZED));
   }
 }
 
-export function optionalAuthenticate(req: Request, _res: Response, next: NextFunction): void {
+export async function optionalAuthenticate(req: Request, _res: Response, next: NextFunction): Promise<void> {
   const token = req.cookies?.[cookieTokenFieldNames.ACCESS_TOKEN];
   if (!token) {
     return next();
   }
 
   try {
-    const payload = jwt.verify(token, env.JWT_ACCESS_SECRET) as AuthPayload;
-    req.user = { userId: payload.userId, role: payload.role };
+    req.user = await verifyActiveAccessToken(token);
   } catch {
-    return next();
+    // Invalid/expired/inactive token on an optional-auth route: proceed anonymously.
   }
 
   return next();

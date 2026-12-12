@@ -1,4 +1,4 @@
-import { responseRef, successResponse } from "../components/responses";
+import { responseRef, successResponse } from "../components/responses.js";
 
 export const inquiryPaths = {
   "/inquiries": {

@@ -15,8 +15,8 @@ model Inquiry {
   userId    String?  @db.Uuid
   user      User?    @relation("UserInquiries", fields: [userId], references: [id], onDelete: SetNull)
 
-  @@index([propertyId])
+  @@index([propertyId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
   @@index([userId])
-  @@index([email])
   @@map("inquiries")
 }

@@ -1,5 +1,5 @@
 import type { CookieOptions } from "express";
-import { env } from "./env.config";
+import { env } from "./env.config.js";
 
 export const accessTokenCookieOptions: CookieOptions = {
   httpOnly: true,

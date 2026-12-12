@@ -1,5 +1,5 @@
-﻿import { cloudinary } from "@/configs";
-import { cloudinaryErrorMessages, cloudinaryFolders } from "@/constants";
+﻿import { cloudinary } from "@/configs/index.js";
+import { cloudinaryErrorMessages, cloudinaryFolders } from "@/constants/index.js";
 
 export type UploadedImage = { url: string; publicId: string | null; sortOrder: number };
 

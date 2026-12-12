@@ -1,5 +1,5 @@
-import { env } from "./configs";
-import app from "./settings/app";
+import { env } from "./configs/index.js";
+import app from "./settings/app.js";
 
 
 const startServer = (): void => {

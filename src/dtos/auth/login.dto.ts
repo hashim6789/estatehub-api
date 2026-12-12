@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { loginSchema } from "../../validators/auth";
-import { mapUserToResponseDTO, UserResponseDTO } from "./user.dto";
-import { User } from "@/generated/prisma/client";
+import { loginSchema } from "../../validators/auth/index.js";
+import { mapUserToResponseDTO, UserResponseDTO } from "./user.dto.js";
+import { User } from "@/generated/prisma/client.js";
 
 export type LoginRequestDto = z.infer<typeof loginSchema>;
 
@@ -13,6 +13,7 @@ export interface LoginResponseDTO {
 
 export interface RefreshResponseDTO {
   accessToken: string;
+  refreshToken: string;
 }
 
 export function mapLoginResponseDTO(user: User, accessToken: string, refreshToken: string): LoginResponseDTO {

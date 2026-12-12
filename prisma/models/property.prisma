@@ -22,12 +22,13 @@ model Property {
   images      PropertyImage[]
   inquiries   Inquiry[]
 
-  @@index([city])
-  @@index([propertyType])
-  @@index([listingType])
-  @@index([price])
-  @@index([bedrooms])
+  // Composite indexes for the published-listing queries (every public query
+  // filters isPublished:true, then sorts/filters by the columns below).
+  @@index([isPublished, createdAt(sort: Desc)])
+  @@index([isPublished, price])
+  @@index([isPublished, propertyType, listingType, price])
+  @@index([isPublished, isFeatured, createdAt(sort: Desc)])
+  @@index([isPublished, bedrooms])
   @@index([ownerId])
-  @@index([createdAt])
   @@map("properties")
 }

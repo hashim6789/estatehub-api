@@ -1,3 +1,3 @@
-export * from "./register.dto"
-export * from "./login.dto"
-export * from "./user.dto"
+export * from "./register.dto.js"
+export * from "./login.dto.js"
+export * from "./user.dto.js"

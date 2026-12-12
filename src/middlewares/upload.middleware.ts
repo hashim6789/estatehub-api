@@ -1,8 +1,8 @@
-﻿import { HttpStatus, uploadErrorMessages, uploadFields } from "@/constants";
-import { uploadImageToCloudinary } from "@/utils";
+﻿import { HttpStatus, uploadErrorMessages, uploadFields } from "@/constants/index.js";
+import { deleteCloudinaryImage, uploadImageToCloudinary } from "@/utils/index.js";
 import type { Request } from "express";
 import multer from "multer";
-import { AppError } from "./errorHandler.middliware";
+import { AppError } from "./errorHandler.middliware.js";
 
 export const uploadPropertyImages = multer({
   storage: multer.memoryStorage(),
@@ -69,6 +69,13 @@ export const assertImageFiles = (files: Express.Multer.File[]): void => {
 export const extractParam = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v ?? "");
 
 export const uploadedImages = async (req: Request) => {
-  const uploaded = await Promise.all(uploadedFiles(req).map((f) => uploadImageToCloudinary(f)));
-  return uploaded.map((img, i) => ({ ...img, sortOrder: i }));
+  const results = await Promise.allSettled(uploadedFiles(req).map((f) => uploadImageToCloudinary(f)));
+  const fulfilled = results.filter((r) => r.status === "fulfilled").map((r) => (r as PromiseFulfilledResult<Awaited<ReturnType<typeof uploadImageToCloudinary>>>).value);
+  const rejected = results.find((r) => r.status === "rejected") as PromiseRejectedResult | undefined;
+  if (rejected) {
+    // Don't orphan the images that did upload successfully.
+    await Promise.allSettled(fulfilled.map((img) => deleteCloudinaryImage(img.publicId ?? "")));
+    throw rejected.reason;
+  }
+  return fulfilled.map((img, i) => ({ ...img, sortOrder: i }));
 };

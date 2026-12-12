@@ -1,5 +1,5 @@
-import type { Inquiry } from "@/generated/prisma/client";
-import type { CreateInquiryInput, ListInquiryQuery, UpdateInquiryStatusInput } from "@/validators/inquiry";
+import type { Inquiry } from "@/generated/prisma/client.js";
+import type { CreateInquiryInput, ListInquiryQuery, UpdateInquiryStatusInput } from "@/validators/inquiry/index.js";
 
 export type { ListInquiryQuery, UpdateInquiryStatusInput };
 

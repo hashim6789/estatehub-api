@@ -1,3 +1,3 @@
-﻿export * from "./user.repository";
-export * from "./property.repository";
-export * from "./inquiry.repository";
+﻿export * from "./user.repository.js";
+export * from "./property.repository.js";
+export * from "./inquiry.repository.js";

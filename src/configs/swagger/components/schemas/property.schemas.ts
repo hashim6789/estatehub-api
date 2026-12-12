@@ -47,7 +47,7 @@ export const propertySchemas = {
     type: "object",
     required: [
       "title", "description", "price", "city", "address", "propertyType",
-      "listingType", "bedrooms", "bathrooms", "area",
+      "listingType", "bedrooms", "bathrooms", "area", "images",
     ],
     properties: {
       title: { type: "string", minLength: 3, example: "Sunny 3BHK near metro" },
@@ -65,7 +65,7 @@ export const propertySchemas = {
       images: {
         type: "array",
         items: { type: "string", format: "binary" },
-        description: "Up to 6 image files (field name `images`, max 5MB each), uploaded to Cloudinary.",
+        description: "At least one image file is required (up to 6, field name `images`, max 5MB each, JPEG/PNG/GIF/WebP/BMP/AVIF verified by file signature), uploaded to Cloudinary.",
       },
     },
   },

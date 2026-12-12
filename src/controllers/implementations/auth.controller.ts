@@ -1,15 +1,15 @@
 import type { Request, Response } from "express";
-import { IAuthController } from "../interfaces";
-import { IAuthService } from "@/services/interfaces";
-import { validateRequestBody } from "@/utils";
-import { loginSchema, registerSchema } from "@/validators/auth";
-import { AppError } from "@/middlewares";
-import { authErrorMessages, authResponseMessages, HttpStatus } from "@/constants";
+import { IAuthController } from "../interfaces/index.js";
+import { IAuthService } from "@/services/interfaces/index.js";
+import { validateRequestBody } from "@/utils/index.js";
+import { loginSchema, registerSchema } from "@/validators/auth/index.js";
+import { AppError } from "@/middlewares/index.js";
+import { authErrorMessages, authResponseMessages, HttpStatus } from "@/constants/index.js";
 import {
   accessTokenCookieOptions,
   cookieTokenFieldNames,
   refreshTokenCookieOptions,
-} from "@/configs";
+} from "@/configs/index.js";
 
 export class AuthController implements IAuthController {
   constructor(private readonly _service: IAuthService) {}
@@ -68,7 +68,8 @@ export class AuthController implements IAuthController {
     });
   }
 
-  async logout(_req: Request, res: Response): Promise<void> {
+  async logout(req: Request, res: Response): Promise<void> {
+    await this._service.logout(req.cookies?.[cookieTokenFieldNames.REFRESH_TOKEN]);
     res.clearCookie(cookieTokenFieldNames.ACCESS_TOKEN, { ...accessTokenCookieOptions, maxAge: 0 });
     res.clearCookie(cookieTokenFieldNames.REFRESH_TOKEN, { ...refreshTokenCookieOptions, maxAge: 0 });
 
@@ -84,12 +85,18 @@ export class AuthController implements IAuthController {
       throw new AppError(authErrorMessages.UNAUTHORIZED, HttpStatus.UNAUTHORIZED);
     }
 
-    const { accessToken } = await this._service.refresh(refreshToken);
+    const { accessToken, refreshToken: newRefreshToken } = await this._service.refresh(refreshToken);
 
     res.cookie(
       cookieTokenFieldNames.ACCESS_TOKEN,
       accessToken,
       accessTokenCookieOptions
+    );
+
+    res.cookie(
+      cookieTokenFieldNames.REFRESH_TOKEN,
+      newRefreshToken,
+      refreshTokenCookieOptions
     );
 
     res.status(HttpStatus.OK).json({

@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { inquiryComposer } from "@/composers";
-import { inquiryEndpoints } from "@/constants";
-import { authenticate, inquiryRateLimiter, optionalAuthenticate } from "@/middlewares";
+import { inquiryComposer } from "@/composers/index.js";
+import { inquiryEndpoints } from "@/constants/index.js";
+import { authenticate, inquiryRateLimiter, optionalAuthenticate } from "@/middlewares/index.js";
 
 const inquiryRouter = Router();
 const controller = inquiryComposer();

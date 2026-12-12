@@ -1,1 +1,1 @@
-export * from "./auth.controller.interface"
+export * from "./auth.controller.interface.js"

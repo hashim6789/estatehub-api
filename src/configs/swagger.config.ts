@@ -1,12 +1,12 @@
-import { env } from "./env.config";
-import { parameters, securitySchemes, sharedResponses } from "./swagger/components";
+import { env } from "./env.config.js";
+import { parameters, securitySchemes, sharedResponses } from "./swagger/components/index.js";
 import {
   authSchemas,
   inquirySchemas,
   propertySchemas,
   sharedSchemas,
-} from "./swagger/components/schemas";
-import { authPaths, inquiryPaths, propertyPaths } from "./swagger/paths";
+} from "./swagger/components/schemas/index.js";
+import { authPaths, inquiryPaths, propertyPaths } from "./swagger/paths/index.js";
 
 /**
  * OpenAPI spec assembled from ./swagger/ (components + paths), served at

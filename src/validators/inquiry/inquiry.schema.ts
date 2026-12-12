@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { inquiryStatuses, inquiryValidationMessages } from "@/constants";
-import { emptyToUndefined, paginationQuerySchema } from "@/validators/shared";
+import { inquiryStatuses, inquiryValidationMessages } from "@/constants/index.js";
+import { emptyToUndefined, paginationQuerySchema } from "@/validators/shared/index.js";
 
 const optionalPhone = z.preprocess(
   (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),

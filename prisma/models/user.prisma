@@ -10,9 +10,25 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  properties   Property[]
-  inquiries    Inquiry[] @relation("UserInquiries")
+  properties    Property[]
+  inquiries     Inquiry[] @relation("UserInquiries")
+  refreshTokens RefreshToken[]
 
-  @@index([email])
   @@map("users")
+}
+
+/// Server-side refresh-token sessions (only the SHA-256 hash is stored).
+/// Enables rotation on every refresh and revocation on logout.
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
 }

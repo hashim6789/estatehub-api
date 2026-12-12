@@ -4,5 +4,6 @@ export {
   optionalString,
   paginationQuerySchema,
   createSortSchema,
-} from "./list-query.schema";
-export type { PaginationQuery } from "./list-query.schema";
+  uuidParamSchema,
+} from "./list-query.schema.js";
+export type { PaginationQuery } from "./list-query.schema.js";

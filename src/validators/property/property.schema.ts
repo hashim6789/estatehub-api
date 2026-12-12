@@ -1,28 +1,30 @@
 ﻿import { z } from "zod";
-import { listingTypes, propertySortOptions, propertyTypes } from "@/constants";
+import { listingTypes, propertySortOptions, propertyTypes } from "@/constants/index.js";
 import {
   createSortSchema,
   optionalNumber,
   optionalString,
   paginationQuerySchema,
-} from "@/validators/shared";
+} from "@/validators/shared/index.js";
 
 const formBoolean = z.preprocess(
   (value) => value === true || value === "true" || value === "on",
   z.boolean()
 );
 
+// Bounds aligned with the DB columns (Decimal(12,2), Int) so invalid
+// values fail validation with 400 instead of overflowing at insert.
 const base = {
-  title: z.string().trim().min(3),
-  description: z.string().trim().min(10),
-  price: z.coerce.number().positive(),
-  city: z.string().trim().min(2),
-  address: z.string().trim().min(5),
+  title: z.string().trim().min(3).max(100),
+  description: z.string().trim().min(10).max(5000),
+  price: z.coerce.number().positive().max(9999999999.99),
+  city: z.string().trim().min(2).max(100),
+  address: z.string().trim().min(5).max(500),
   propertyType: z.enum(propertyTypes),
   listingType: z.enum(listingTypes),
-  bedrooms: z.coerce.number().int().min(0),
-  bathrooms: z.coerce.number().int().min(0),
-  area: z.coerce.number().positive(),
+  bedrooms: z.coerce.number().int().min(0).max(100),
+  bathrooms: z.coerce.number().int().min(0).max(100),
+  area: z.coerce.number().positive().max(1000000),
   isFeatured: formBoolean.optional(),
   isPublished: formBoolean.optional(),
   removeImageIds: z.preprocess((v) => {
@@ -44,7 +46,12 @@ export const listPropertyQuerySchema = paginationQuerySchema.extend({
     (value) => (value === "" ? undefined : value),
     z.enum(propertyTypes).optional()
   ),
-  bedrooms: optionalNumber(z.coerce.number().int().min(0)),
+  listingType: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.enum(listingTypes).optional()
+  ),
+  bedrooms: optionalNumber(z.coerce.number().int().min(0).max(100)),
+  bathrooms: optionalNumber(z.coerce.number().int().min(0).max(100)),
   sort: createSortSchema(propertySortOptions),
 });
 

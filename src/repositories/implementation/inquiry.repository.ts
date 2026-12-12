@@ -1,9 +1,9 @@
-import { prisma } from "@/configs";
-import type { Inquiry, InquiryStatus, Prisma } from "@/generated/prisma/client";
-import type { CreateInquiryDTO, ListInquiryQuery } from "@/dtos/inquiry";
-import type { PaginatedItems } from "@/dtos/shared";
-import { paginate } from "@/utils";
-import type { IInquiryRepository } from "../interfaces/inquiry.repository.interface";
+import { prisma } from "@/configs/index.js";
+import type { Inquiry, InquiryStatus, Prisma } from "@/generated/prisma/client.js";
+import type { CreateInquiryDTO, ListInquiryQuery } from "@/dtos/inquiry/index.js";
+import type { PaginatedItems } from "@/dtos/shared/index.js";
+import { paginate } from "@/utils/index.js";
+import type { IInquiryRepository } from "../interfaces/inquiry.repository.interface.js";
 
 export class InquiryRepository implements IInquiryRepository {
   async create(data: CreateInquiryDTO): Promise<Inquiry> {
@@ -18,14 +18,31 @@ export class InquiryRepository implements IInquiryRepository {
     });
   }
 
-  async findRecentDuplicate(propertyId: string, email: string, since: Date): Promise<Inquiry | null> {
-    return prisma.inquiry.findFirst({
-      where: {
-        propertyId,
-        email: { equals: email, mode: "insensitive" },
-        createdAt: { gte: since },
-      },
-      orderBy: { createdAt: "desc" },
+  async createIfNotDuplicate(data: CreateInquiryDTO, since: Date): Promise<Inquiry | null> {
+    const { propertyId, userId, ...rest } = data;
+
+    return prisma.$transaction(async (tx) => {
+      // Serialize concurrent submissions for the same property+email so the
+      // check-then-create below cannot race two inserts through.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`${propertyId}:${data.email.toLowerCase()}`}))`;
+
+      const duplicate = await tx.inquiry.findFirst({
+        where: {
+          propertyId,
+          email: { equals: data.email, mode: "insensitive" },
+          createdAt: { gte: since },
+        },
+        orderBy: { createdAt: "desc" },
+      });
+      if (duplicate) return null;
+
+      return tx.inquiry.create({
+        data: {
+          ...rest,
+          property: { connect: { id: propertyId } },
+          ...(userId ? { user: { connect: { id: userId } } } : {}),
+        },
+      });
     });
   }
 
@@ -57,10 +74,15 @@ export class InquiryRepository implements IInquiryRepository {
     });
   }
 
-  async updateStatus(id: string, status: InquiryStatus) {
-    return prisma.inquiry.update({
+  async updateStatusConditional(id: string, current: InquiryStatus, next: InquiryStatus) {
+    const result = await prisma.inquiry.updateMany({
+      where: { id, status: current },
+      data: { status: next },
+    });
+    if (result.count === 0) return null;
+
+    return prisma.inquiry.findUnique({
       where: { id },
-      data: { status },
       include: { property: { select: { id: true, title: true } } },
     });
   }

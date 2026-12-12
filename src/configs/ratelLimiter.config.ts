@@ -1,4 +1,4 @@
-import { sharedErrorMessages } from "@/constants";
+import { sharedErrorMessages } from "@/constants/index.js";
 
 export const rateLimitConfig = {
   windowMs: 15 * 60 * 1000,

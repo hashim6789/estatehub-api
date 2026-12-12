@@ -1,3 +1,3 @@
-export * from "./auth.paths";
-export * from "./property.paths";
-export * from "./inquiry.paths";
+export * from "./auth.paths.js";
+export * from "./property.paths.js";
+export * from "./inquiry.paths.js";

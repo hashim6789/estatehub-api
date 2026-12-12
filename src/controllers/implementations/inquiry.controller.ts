@@ -1,9 +1,10 @@
 import type { Request, Response } from "express";
-import { AppError, extractParam } from "@/middlewares";
-import { HttpStatus, inquiryResponseMessages } from "@/constants";
-import { validateRequestBody, validateRequestQuery } from "@/utils";
-import { createInquirySchema, listInquiryQuerySchema, updateInquiryStatusSchema } from "@/validators/inquiry";
-import type { IInquiryService } from "@/services/interfaces";
+import { AppError, extractParam } from "@/middlewares/index.js";
+import { HttpStatus, inquiryResponseMessages, inquiryValidationMessages } from "@/constants/index.js";
+import { uuidParamSchema } from "@/validators/shared/index.js";
+import { validateRequestBody, validateRequestQuery } from "@/utils/index.js";
+import { createInquirySchema, listInquiryQuerySchema, updateInquiryStatusSchema } from "@/validators/inquiry/index.js";
+import type { IInquiryService } from "@/services/interfaces/index.js";
 
 export class InquiryController {
   constructor(private readonly _service: IInquiryService) {}
@@ -39,8 +40,13 @@ export class InquiryController {
     const result = validateRequestBody(updateInquiryStatusSchema, req);
     if (!result.success) throw new AppError(result.message, HttpStatus.BAD_REQUEST);
 
+    const parsedId = uuidParamSchema.safeParse(extractParam(req.params.id));
+    if (!parsedId.success) {
+      throw new AppError(inquiryValidationMessages.INVALID_ID, HttpStatus.BAD_REQUEST);
+    }
+
     const inquiry = await this._service.updateStatusForOwner(
-      extractParam(req.params.id),
+      parsedId.data,
       req.user!.userId,
       result.data
     );

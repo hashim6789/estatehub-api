@@ -4,8 +4,8 @@ import type {
   ListInquiryQuery,
   OwnerInquiryDTO,
   UpdateInquiryStatusDTO,
-} from "@/dtos/inquiry";
-import type { PaginatedServiceResult } from "@/dtos/shared";
+} from "@/dtos/inquiry/index.js";
+import type { PaginatedServiceResult } from "@/dtos/shared/index.js";
 
 export interface IInquiryService {
   create(data: CreateInquiryDTO): Promise<InquiryResponseDTO>;

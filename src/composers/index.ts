@@ -1,3 +1,3 @@
-﻿export * from "./auth.composer";
-export * from "./property.composer";
-export * from "./inquiry.composer";
+﻿export * from "./auth.composer.js";
+export * from "./property.composer.js";
+export * from "./inquiry.composer.js";

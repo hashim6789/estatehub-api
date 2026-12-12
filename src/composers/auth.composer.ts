@@ -1,8 +1,8 @@
-import { AuthController } from "@/controllers/implementations";
-import { IAuthController } from "@/controllers/interfaces";
-import { UserRepository } from "@/repositories/implementation";
-import { IUserRepository } from "@/repositories/interfaces";
-import { AuthService } from "@/services/implementations";
+import { AuthController } from "@/controllers/implementations/index.js";
+import { IAuthController } from "@/controllers/interfaces/index.js";
+import { UserRepository } from "@/repositories/implementation/index.js";
+import { IUserRepository } from "@/repositories/interfaces/index.js";
+import { AuthService } from "@/services/implementations/index.js";
 
 
 export function authComposer(): IAuthController {

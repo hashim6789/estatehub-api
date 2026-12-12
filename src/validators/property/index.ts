@@ -1,1 +1,1 @@
-﻿export * from "./property.schema";
+﻿export * from "./property.schema.js";

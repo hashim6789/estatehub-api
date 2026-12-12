@@ -1,14 +1,14 @@
-﻿import type { Prisma, Property } from "@/generated/prisma/client";
-import type { CreatePropertyInput, ListPropertyQuery, UpdatePropertyInput } from "@/validators/property";
-import type { PaginatedServiceResult } from "@/dtos/shared";
+﻿import type { Prisma, Property } from "@/generated/prisma/client.js";
+import type { CreatePropertyInput, ListPropertyQuery, UpdatePropertyInput } from "@/validators/property/index.js";
+import type { PaginatedServiceResult } from "@/dtos/shared/index.js";
 
 export type { ListPropertyQuery };
 
 export type UploadedImage = { url: string; publicId: string | null; sortOrder: number };
-export type CreatePropertyDTO = CreatePropertyInput & { ownerId: string; images?: UploadedImage[] };
-export type UpdatePropertyDTO = UpdatePropertyInput & { images?: UploadedImage[] };
+export type CreatePropertyDTO = CreatePropertyInput & { ownerId: string; role?: string; images?: UploadedImage[] };
+export type UpdatePropertyDTO = UpdatePropertyInput & { role?: string; images?: UploadedImage[] };
 export type PropertyListResult = PaginatedServiceResult<any>;
-export type SimilarPropertySource = Pick<Property, "id" | "city" | "propertyType">;
+export type SimilarPropertySource = Pick<Property, "id" | "city" | "propertyType" | "price" | "bedrooms">;
 
 export const propertyInclude = {
   images: { orderBy: { sortOrder: "asc" as const } },

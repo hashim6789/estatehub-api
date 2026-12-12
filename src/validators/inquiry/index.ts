@@ -1,1 +1,1 @@
-export * from "./inquiry.schema";
+export * from "./inquiry.schema.js";

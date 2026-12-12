@@ -1,1 +1,1 @@
-export * from "./inquiry.dto";
+export * from "./inquiry.dto.js";

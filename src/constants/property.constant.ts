@@ -17,6 +17,7 @@ export const propertySortOptions = ["newest", "low-to-high", "high-to-low"] as c
 export const propertyErrorMessages = {
   NOT_FOUND: "Property not found",
   FORBIDDEN: "Forbidden",
+  INVALID_ID: "Invalid property id",
 } as const;
 
 export const propertyResponseMessages = {

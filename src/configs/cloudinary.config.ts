@@ -1,5 +1,5 @@
 ﻿import { v2 as cloudinary } from "cloudinary";
-import { env } from "./env.config";
+import { env } from "./env.config.js";
 
 cloudinary.config({
   cloud_name: env.CLOUDINARY_CLOUD_NAME,

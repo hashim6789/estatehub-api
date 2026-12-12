@@ -1,6 +1,9 @@
 export const sharedErrorMessages = {
   SERVER_ERROR: "Something went wrong. Please try again later.",
   INVALID_REQUEST: "Invalid request data.",
+  NOT_FOUND: "Resource not found",
+  ALREADY_EXISTS: "Resource already exists",
+  FILE_TOO_LARGE: "File too large",
   RATE_LIMIT_EXCEEDED: "Too many requests from this IP, please try again after 15 minutes.",
 } as const;
 

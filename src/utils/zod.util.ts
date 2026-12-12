@@ -1,6 +1,6 @@
 import { ZodSchema } from 'zod';
 import { Request } from 'express';
-import { sharedErrorMessages } from '@/constants';
+import { sharedErrorMessages } from '@/constants/index.js';
 
 interface ValidationSuccess<T> {
   success: true;

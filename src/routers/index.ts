@@ -1,8 +1,8 @@
 ﻿import { Router } from "express";
-import { apiRoutes } from "@/constants";
-import authRouter from "./auth.router";
-import inquiryRouter from "./inquiry.router";
-import propertyRouter from "./property.router";
+import { apiRoutes } from "@/constants/index.js";
+import authRouter from "./auth.router.js";
+import inquiryRouter from "./inquiry.router.js";
+import propertyRouter from "./property.router.js";
 
 const router = Router();
 

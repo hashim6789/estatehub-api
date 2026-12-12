@@ -19,6 +19,7 @@ export const inquiryStatusTransitions = {
 } as const;
 
 export const inquiryValidationMessages = {
+  INVALID_ID: "Invalid inquiry id",
   INVALID_PROPERTY: "Invalid property id",
   NAME_MIN_LENGTH: "Name must contain at least 2 characters",
   EMAIL_REQUIRED: "Email is required",

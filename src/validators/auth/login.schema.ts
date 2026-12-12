@@ -1,10 +1,11 @@
 import { z } from "zod";
-import { authValidationMessages } from "@/constants";
+import { authValidationMessages } from "@/constants/index.js";
 
 export const loginSchema = z.object({
   email: z
     .string()
     .trim()
+    .toLowerCase()
     .min(1, authValidationMessages.EMAIL_REQUIRED)
     .email(authValidationMessages.INVALID_EMAIL),
 

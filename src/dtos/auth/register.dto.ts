@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { registerSchema } from "../../validators/auth";
-import { mapUserToResponseDTO, UserResponseDTO } from "./user.dto";
-import { User } from "@/generated/prisma/client";
+import { registerSchema } from "../../validators/auth/index.js";
+import { mapUserToResponseDTO, UserResponseDTO } from "./user.dto.js";
+import { User } from "@/generated/prisma/client.js";
 
 export type RegisterRequestDto = z.infer<typeof registerSchema>;
 

@@ -2,4 +2,4 @@ export type {
   PaginationMeta,
   PaginatedItems,
   PaginatedServiceResult,
-} from "./pagination.dto";
+} from "./pagination.dto.js";

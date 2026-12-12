@@ -1,4 +1,4 @@
-import { responseRef, successResponse } from "../components/responses";
+import { responseRef, successResponse } from "../components/responses.js";
 
 const propertyRef = { $ref: "#/components/schemas/Property" } as const;
 
